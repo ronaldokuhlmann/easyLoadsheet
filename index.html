@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#ff5e00">
     <title>easyLoadsheet</title>
     <link rel="manifest" href="manifest.webmanifest">
-    <link rel="stylesheet" href="styles.css?v=20261217-7">
+    <link rel="stylesheet" href="styles.css?v=20261217-8">
   </head>
   <body>
     <main class="app-shell">
@@ -17,6 +17,12 @@
         </div>
       </header>
 
+      <nav class="tools" aria-label="Calculadoras">
+        <button type="button" aria-controls="loadsheet" aria-pressed="true">Loadsheet</button>
+        <button type="button" aria-controls="turnaround" aria-pressed="false">Turnaround</button>
+      </nav>
+
+      <div id="loadsheet">
       <nav class="variant-tabs" aria-label="Seleccionar aeronave">
         <button type="button" class="selected" data-aircraft="A319">A319</button>
         <button type="button" data-aircraft="A320">A320</button>
@@ -126,18 +132,41 @@
         <pre class="lmc-summary" id="lmcSummary">LMC: 0 / 0 kg</pre>
       </section>
 
-      <section class="panel result-panel">
-        <div class="section-title">
-          <h2>Resumen para copiar</h2>
-          <p>Solo modelo y bodegas cargadas.</p>
+      <button id="clearButton" type="button" class="secondary reset">Limpiar</button>
+      </div>
+
+      <form id="turnaround" hidden autocomplete="off">
+        <div class="variant-tabs" role="group" aria-label="Aeronave de la escala">
+          <button type="button" data-model="A319">A319</button>
+          <button type="button" data-model="A320">A320</button>
+          <button type="button" data-model="A321">A321</button>
         </div>
-        <pre id="summary">A319</pre>
-        <div class="actions">
-          <button id="copyButton" type="button">Copiar resumen</button>
-          <button id="clearButton" type="button" class="secondary">Limpiar</button>
-        </div>
-      </section>
+        <section class="panel">
+          <div class="section-title"><h2>Datos de la escala</h2></div>
+          <label class="field" id="arrival"><span>Hora de llegada (ATA)</span>
+            <input id="ata" inputmode="numeric" placeholder="HHMM" maxlength="5">
+          </label>
+          <label class="field" id="departure" hidden><span>Hora de salida programada (STD)</span>
+            <input id="manualStd" inputmode="numeric" placeholder="HHMM" maxlength="5">
+          </label>
+          <div class="notice danger" id="timeError" hidden>Hora no válida. Usa el formato de 24 horas, por ejemplo, 1430.</div>
+          <label class="option"><span>First Wave</span><span class="switch"><input type="checkbox" id="wave"><span class="switch-track" aria-hidden="true"></span></span></label>
+          <label class="option"><span>Embarque anticipado (Early)</span><span class="switch"><input type="checkbox" id="early"><span class="switch-track" aria-hidden="true"></span></span></label>
+          <label class="option"><span>Cambio de tripulación (Crew)</span><span class="switch"><input type="checkbox" id="crew"><span class="switch-track" aria-hidden="true"></span></span></label>
+        </section>
+        <section class="panel">
+          <div class="section-title"><h2>Horarios</h2></div>
+          <div class="schedule" aria-live="polite">
+            <div><span>Salida (STD)</span><output id="std">--:--</output></div>
+            <div id="preRow" hidden><span>Preembarque</span><output id="pre">--:--</output></div>
+            <div><span>Listo</span><output id="ready">--:--</output></div>
+            <div><span>Cierre de puertas</span><output id="doors">--:--</output></div>
+          </div>
+          <div id="turnStatus" class="notice" hidden></div>
+        </section>
+        <button type="button" id="clearTurn" class="secondary reset">Limpiar</button>
+      </form>
     </main>
-    <script src="app.js?v=20261217-7"></script>
+    <script src="app.js?v=20261217-8"></script>
   </body>
 </html>

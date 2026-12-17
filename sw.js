@@ -1,5 +1,5 @@
-const cacheName = "easy-loadsheet-v20261217-7";
-const assets = ["./", "./index.html", "./styles.css?v=20261217-7", "./app.js?v=20261217-7", "./manifest.webmanifest"];
+const cacheName = "easy-loadsheet-v20261217-8";
+const assets = ["./", "./index.html", "./styles.css?v=20261217-8", "./app.js?v=20261217-8", "./manifest.webmanifest"];
 
 self.addEventListener("install", (event) => {
   self.skipWaiting();

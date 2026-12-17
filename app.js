@@ -31,8 +31,6 @@ const elements = {
   splitMode: $("#splitMode"),
   notice: $("#notice"),
   approvalBox: $("#approvalBox"),
-  summary: $("#summary"),
-  copyButton: $("#copyButton"),
   clearButton: $("#clearButton"),
   lmcList: $("#lmcList"),
   addLmcButton: $("#addLmcButton"),
@@ -289,15 +287,6 @@ function calculate() {
     }
   });
 
-  const summaryLines = [
-    currentAircraft,
-    ...distribution.filter((item) => item.bags > 0 || item.sillas > 0).map((item) => {
-      const bagText = item.bags > 0 ? `${item.bags} ${item.bags === 1 ? "maleta" : "maletas"} / ${formatKg(item.weight)}` : "";
-      const sillaText = item.sillas > 0 ? `${item.sillas} ${item.sillas > 1 ? "sillas" : "silla"} / ${formatKg(item.sillaWeight)}` : "";
-      return `${item.hold}: ${[bagText, sillaText].filter(Boolean).join(" + ")}`;
-    }),
-  ];
-  elements.summary.textContent = summaryLines.length > 1 ? summaryLines.join("\n") : currentAircraft;
 
   if (included.length > cierreItems) setNotice("La cantidad de sillas es mayor que el total del cierre.", "danger");
   else if (includedTenths > cierreTenths) setNotice("El peso de las sillas es mayor que el peso total del cierre.", "danger");
@@ -406,16 +395,6 @@ function loadState() {
   }
 }
 
-async function copySummary() {
-  try {
-    await navigator.clipboard.writeText(elements.summary.textContent);
-    elements.copyButton.textContent = "Copiado";
-    setTimeout(() => { elements.copyButton.textContent = "Copiar resumen"; }, 1300);
-  } catch {
-    setNotice("No fue posible copiar automáticamente. Selecciona el resumen y cópialo manualmente.", "warn");
-  }
-}
-
 function clearAll() {
   localStorage.removeItem(storageKey);
   elements.totalBags.value = "";
@@ -455,7 +434,6 @@ elements.addSillaButton.addEventListener("click", () => { renderSillas([...getSi
 elements.removeSillaButton.addEventListener("click", () => { renderSillas(getSillaFormState().slice(0, -1)); calculate(); });
 elements.addLmcButton.addEventListener("click", () => { renderLmcRows([...getLmcRows(), { lrQty: "", lrHold: "", removedQty: "", removedHold: "" }]); calculate(); });
 elements.removeLmcButton.addEventListener("click", () => { renderLmcRows(getLmcRows().slice(0, -1)); calculate(); });
-elements.copyButton.addEventListener("click", copySummary);
 elements.clearButton.addEventListener("click", clearAll);
 
 renderAircraft();
@@ -467,3 +445,75 @@ updateMode();
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 }
+
+const turn = $("#turnaround");
+const tools = document.querySelectorAll(".tools button");
+const models = turn.querySelectorAll("[data-model]");
+const timings = {
+  A319: { duration: 35, normal: 16, crew: 19 },
+  A320: { duration: 35, normal: 17, crew: 19 },
+  A321: { duration: 45, normal: 20, crew: 22 },
+};
+let turnModel;
+
+function clockTime(minutes) {
+  if (minutes == null) return "--:--";
+  const time = (minutes + 1440) % 1440;
+  return [Math.floor(time / 60), time % 60].map(n => String(n).padStart(2, "0")).join(":");
+}
+
+function updateTurn() {
+  const wave = $("#wave").checked;
+  const early = $("#early").checked;
+  $("#arrival").hidden = wave;
+  $("#departure").hidden = !wave;
+  $("#preRow").hidden = !wave;
+  $("#early").closest("label").hidden = wave;
+  $("#crew").closest("label").hidden = wave || early;
+  const raw = $(wave ? "#manualStd" : "#ata").value.trim();
+  const match = /^([01]\d|2[0-3]):?([0-5]\d)$/.exec(raw);
+  $("#timeError").hidden = !!match || raw.replace(":", "").length < 4;
+  const schedule = {};
+  if (match) {
+    const start = Number(match[1]) * 60 + Number(match[2]);
+    const rule = timings[turnModel];
+    schedule.std = wave ? start : start + rule.duration;
+    if (wave) schedule.pre = start - 55;
+    schedule.ready = wave || early ? schedule.std - 30 : start + ($("#crew").checked ? rule.crew : rule.normal);
+    schedule.doors = schedule.std - (wave ? 8 : 4);
+  }
+  for (const id of ["std", "pre", "ready", "doors"]) {
+    $("#" + id).textContent = clockTime(schedule[id]);
+  }
+  const status = $("#turnStatus");
+  status.hidden = !match;
+  status.className = wave ? "notice" : "notice ok";
+  status.textContent = wave ? "First Wave" : "OK";
+}
+
+function selectTurnModel(model) {
+  turnModel = model;
+  elements.aircraftEyebrow.textContent = "Airbus " + model;
+  models.forEach(button => {
+    const selected = button.dataset.model === model;
+    button.classList.toggle("selected", selected);
+    button.setAttribute("aria-pressed", String(selected));
+  });
+  updateTurn();
+}
+
+tools.forEach(button => button.addEventListener("click", () => {
+  tools.forEach(tab => tab.setAttribute("aria-pressed", String(tab === button)));
+  turn.hidden = button.getAttribute("aria-controls") !== turn.id;
+  $("#loadsheet").hidden = !turn.hidden;
+  if (turn.hidden) elements.aircraftEyebrow.textContent = "Airbus " + currentAircraft;
+  else selectTurnModel(turnModel || currentAircraft);
+}));
+models.forEach(button => button.addEventListener("click", () => selectTurnModel(button.dataset.model)));
+turn.addEventListener("submit", event => event.preventDefault());
+turn.addEventListener("input", updateTurn);
+$("#clearTurn").addEventListener("click", () => {
+  $("#ata").value = $("#manualStd").value = "";
+  $("#wave").checked = $("#early").checked = false;
+  updateTurn();
+});
