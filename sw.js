@@ -1,5 +1,5 @@
-const cacheName = "easy-loadsheet-v20260607-1";
-const assets = ["./", "./index.html", "./styles.css?v=20260607-1", "./app.js?v=20260607-1", "./manifest.webmanifest"];
+const cacheName = "easy-loadsheet-v20261217-7";
+const assets = ["./", "./index.html", "./styles.css?v=20261217-7", "./app.js?v=20261217-7", "./manifest.webmanifest"];
 
 self.addEventListener("install", (event) => {
   self.skipWaiting();
@@ -8,7 +8,7 @@ self.addEventListener("install", (event) => {
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches.keys().then((keys) => Promise.all(keys.filter((key) => key !== cacheName).map((key) => caches.delete(key))))
+    caches.keys().then((keys) => Promise.all(keys.filter((key) => key.startsWith("easy-loadsheet-v") && key !== cacheName).map((key) => caches.delete(key))))
   );
   self.clients.claim();
 });

@@ -1,124 +1,17 @@
 const aircraftConfigs = {
-  A319: { holds: ["H1", "H4", "H5"], mainHold: "H4" },
-  A320: { holds: ["H1", "H3", "H4", "H5"], mainHold: "H1" },
-  A321: { holds: ["H1", "H2", "H3", "H4", "H5"], mainHold: "H3" },
+  A319: { holds: ["H1", "H4", "H5"], mainHold: "H4", maxReferenceBags: 85 },
+  A320: { holds: ["H1", "H3", "H4", "H5"], mainHold: "H1", maxReferenceBags: 85 },
+  A321: { holds: ["H1", "H2", "H3", "H4", "H5"], mainHold: "H3", maxReferenceBags: 100 },
 };
 
-const maxReferenceBags = 85;
+const includedSillaLimitKg = 23;
 const storageKey = "easy-loadsheet-state-v7";
 const maxSillas = 6;
 let currentAircraft = "A319";
-let currentLang = "pt";
-
-const translations = {
-  pt: {
-    bagsDataTitle: "Dados das malas",
-    bagsDataHelp: "Informe o total, o peso recebido e o parcial em kg por mala.",
-    totalClose: "Total no cierre",
-    closeWeight: "Peso total do cierre (kg)",
-    bagAverage: "Parcial (kg por mala)",
-    wheelchairsTitle: "Sillas elétricas",
-    wheelchairSwitch: "Silla",
-    addWheelchair: "Adicionar silla",
-    addLmc: "Adicionar LMC",
-    removeLast: "Remover última",
-    bagsWithoutWheelchair: "Malas sem silla",
-    newAverage: "Novo parcial",
-    distributionTitle: "Distribuição",
-    distributionHint: "Use as bodegas conforme a operação.",
-    split: "Dividir",
-    bagsWeight: "Peso malas",
-    generalTotal: "Total geral",
-    lmcTitle: "Last Minute Changes",
-    lmcHelp: "LR soma 11 kg. Mala retirada do cierre subtrai 13 kg.",
-    lrLoaded: "LR carregadas",
-    lrHold: "Bodega LR",
-    removedBags: "Malas retiradas",
-    removedHold: "Bodega retirada",
-    bagVariation: "Variação bags",
-    weightVariation: "Variação peso",
-    copySummaryTitle: "Resumo para copiar",
-    copySummaryHelp: "Somente modelo e porões carregados.",
-    copySummaryButton: "Copiar resumo",
-    clear: "Limpar",
-    weightKg: "Peso kg",
-    hold: "Bodega",
-    copied: "Copiado",
-    closeMissing: "Informe cierre",
-    closed: "Fechado",
-    missing: "Falta",
-    extra: "Sobra",
-    fillClose: "Preencha total no cierre para calcular.",
-    sillaCountError: "A quantidade de sillas está maior que o total do cierre.",
-    sillaWeightError: "O peso das sillas está maior que o peso total do cierre.",
-    sillaHoldError: "Informe a bodega de cada silla.",
-    fillAverage: "Preencha o parcial ou os dados de silla para calcular a divisão.",
-    overReference: "Um dos porões passou da referência de 85 malas. Confira se a distribuição está praticável.",
-    approved: "Distribuição fechada com o total informado.",
-    copyError: "Não foi possível copiar automaticamente. Selecione o resumo e copie manualmente.",
-    more: "a mais",
-    less: "a menos",
-    above: "acima",
-    below: "abaixo",
-  },
-  es: {
-    bagsDataTitle: "Datos de maletas",
-    bagsDataHelp: "Introduce el total, el peso recibido y el parcial en kg por maleta.",
-    totalClose: "Total en cierre",
-    closeWeight: "Peso total del cierre (kg)",
-    bagAverage: "Parcial (kg por maleta)",
-    wheelchairsTitle: "Sillas eléctricas",
-    wheelchairSwitch: "Silla",
-    addWheelchair: "Añadir silla",
-    addLmc: "Añadir LMC",
-    removeLast: "Eliminar última",
-    bagsWithoutWheelchair: "Maletas sin silla",
-    newAverage: "Nuevo parcial",
-    distributionTitle: "Distribución",
-    distributionHint: "Usa las bodegas según la operación.",
-    split: "Dividir",
-    bagsWeight: "Peso maletas",
-    generalTotal: "Total general",
-    lmcTitle: "Last Minute Changes",
-    lmcHelp: "LR suma 11 kg. Maleta retirada del cierre resta 13 kg.",
-    lrLoaded: "LR cargadas",
-    lrHold: "Bodega LR",
-    removedBags: "Maletas retiradas",
-    removedHold: "Bodega retirada",
-    bagVariation: "Variación bags",
-    weightVariation: "Variación peso",
-    copySummaryTitle: "Resumen para copiar",
-    copySummaryHelp: "Solo modelo y bodegas cargadas.",
-    copySummaryButton: "Copiar resumen",
-    clear: "Limpiar",
-    weightKg: "Peso kg",
-    hold: "Bodega",
-    copied: "Copiado",
-    closeMissing: "Introduce cierre",
-    closed: "Cerrado",
-    missing: "Faltan",
-    extra: "Sobran",
-    fillClose: "Introduce el total en cierre para calcular.",
-    sillaCountError: "La cantidad de sillas es mayor que el total del cierre.",
-    sillaWeightError: "El peso de las sillas es mayor que el peso total del cierre.",
-    sillaHoldError: "Indica la bodega de cada silla.",
-    fillAverage: "Introduce el parcial o los datos de silla para calcular la división.",
-    overReference: "Una bodega pasó la referencia de 85 maletas. Revisa si la distribución es practicable.",
-    approved: "Distribución cerrada con el total informado.",
-    copyError: "No fue posible copiar automáticamente. Selecciona el resumen y cópialo manualmente.",
-    more: "de más",
-    less: "de menos",
-    above: "por encima",
-    below: "por debajo",
-  },
-};
-
 const $ = (selector) => document.querySelector(selector);
 const elements = {
   aircraftEyebrow: $("#aircraftEyebrow"),
   variantTabs: [...document.querySelectorAll("[data-aircraft]")],
-  languageTabs: [...document.querySelectorAll("[data-lang]")],
-  distributionHint: $("#distributionHint"),
   totalBags: $("#totalBags"),
   totalWeight: $("#totalWeight"),
   bagAverage: $("#bagAverage"),
@@ -134,6 +27,7 @@ const elements = {
   calculatedWeight: $("#calculatedWeight"),
   calculatedCierreWeight: $("#calculatedCierreWeight"),
   generalTotalDiff: $("#generalTotalDiff"),
+  totalBreakdown: $("#totalBreakdown"),
   splitMode: $("#splitMode"),
   notice: $("#notice"),
   approvalBox: $("#approvalBox"),
@@ -147,10 +41,6 @@ const elements = {
   lmcWeightResult: $("#lmcWeightResult"),
   lmcSummary: $("#lmcSummary"),
 };
-
-function t(key) {
-  return translations[currentLang][key] || translations.pt[key] || key;
-}
 
 function getConfig() {
   return aircraftConfigs[currentAircraft];
@@ -169,8 +59,8 @@ function wholeNumberFromInput(input) {
   return Math.max(0, Math.floor(numberFromInput(input)));
 }
 
-function formatKg(value, decimals = 0) {
-  return `${value.toLocaleString("pt-BR", { maximumFractionDigits: decimals, minimumFractionDigits: decimals })} kg`;
+function formatKg(value, decimals = Number.isInteger(value) ? 0 : 1) {
+  return `${value.toLocaleString("es-ES", { maximumFractionDigits: decimals, minimumFractionDigits: decimals })} kg`;
 }
 
 function getBagInput(hold) {
@@ -218,9 +108,9 @@ function renderSillas(sillas = [{ weight: "", hold: "" }]) {
     item.innerHTML = `
       <div class="silla-card-title"><strong>Silla ${index + 1}</strong></div>
       <div class="silla-row">
-        <label class="field"><span>${t("weightKg")}</span><input data-silla-weight="${index + 1}" type="number" inputmode="decimal" min="0" step="0.1" placeholder="Ex: ${index === 0 ? "23" : "15"}"></label>
+        <label class="field"><span>Peso (kg)</span><input data-silla-weight="${index + 1}" type="number" inputmode="decimal" min="0" step="0.1" placeholder="Ej.: ${index === 0 ? "23" : "15"}"></label>
         <div class="field">
-          <span>${t("hold")}</span>
+          <span>Bodega</span>
           <div class="hold-picker" data-silla-picker="${index + 1}">
             ${getHoldIds().map((hold) => `<button type="button" data-hold-option="${hold}">${hold}</button>`).join("")}
           </div>
@@ -246,7 +136,7 @@ function renderHolds(savedBags = {}) {
     card.className = `hold-card${hold === mainHold ? " main-hold" : ""}`;
     card.innerHTML = `
       <div><p class="hold-name">${hold}</p><p class="hold-limit"></p></div>
-      <label><span>Bags</span><input data-bag-input="${hold}" type="number" inputmode="numeric" min="0" step="1" placeholder="0"></label>
+      <label><span>Maletas</span><input data-bag-input="${hold}" type="number" inputmode="numeric" min="0" step="1" placeholder="0"></label>
       <div class="auto-silla"><span>Sillas</span><strong data-auto-silla="${hold}">0</strong></div>
       <output data-weight-output="${hold}" class="hold-weight">0 kg</output>`;
     elements.holdGrid.appendChild(card);
@@ -271,10 +161,10 @@ function renderLmcRows(rows = [{ lrQty: "", lrHold: "", removedQty: "", removedH
     card.className = "lmc-card";
     card.innerHTML = `
       <div class="lmc-card-main">
-        <label class="field"><span>${t("lrLoaded")}</span><input data-lmc-lr-qty type="number" inputmode="numeric" min="0" step="1" placeholder="0"></label>
-        <label class="field"><span>${t("lrHold")}</span><select data-lmc-lr-hold><option value="">-</option>${getHoldIds().map((hold) => `<option value="${hold}">${hold}</option>`).join("")}</select></label>
-        <label class="field"><span>${t("removedBags")}</span><input data-lmc-removed-qty type="number" inputmode="numeric" min="0" step="1" placeholder="0"></label>
-        <label class="field"><span>${t("removedHold")}</span><select data-lmc-removed-hold><option value="">-</option>${getHoldIds().map((hold) => `<option value="${hold}">${hold}</option>`).join("")}</select></label>
+        <label class="field"><span>LR cargadas</span><input data-lmc-lr-qty type="number" inputmode="numeric" min="0" step="1" placeholder="0"></label>
+        <label class="field"><span>Bodega LR</span><select data-lmc-lr-hold><option value="">-</option>${getHoldIds().map((hold) => `<option value="${hold}">${hold}</option>`).join("")}</select></label>
+        <label class="field"><span>Maletas retiradas</span><input data-lmc-removed-qty type="number" inputmode="numeric" min="0" step="1" placeholder="0"></label>
+        <label class="field"><span>Bodega retirada</span><select data-lmc-removed-hold><option value="">-</option>${getHoldIds().map((hold) => `<option value="${hold}">${hold}</option>`).join("")}</select></label>
       </div>`;
     card.querySelector("[data-lmc-lr-qty]").value = row.lrQty || "";
     card.querySelector("[data-lmc-lr-hold]").value = getHoldIds().includes(row.lrHold) ? row.lrHold : "";
@@ -292,31 +182,32 @@ function setNotice(message, type = "") {
   elements.approvalBox.hidden = type !== "ok";
 }
 
-function getBalanceHold(distribution) {
-  const { mainHold } = getConfig();
-  return distribution.reduce((current, item) => {
-    if (!current || item.bags > current.bags) return item;
-    if (item.bags === current.bags && item.hold === mainHold) return item;
-    return current;
-  }, null);
+function roundedBagWeight(bags, average) {
+  // Multiply in decimal units so an exact half kg never falls below the cutoff.
+  const [whole, fraction = ""] = String(average).split(".");
+  if (!fraction || whole.includes("e") || fraction.includes("e")) return Math.round(bags * average);
+  const scale = 10 ** fraction.length;
+  return Math.round(bags * Number(whole + fraction) / scale);
 }
 
 function calculate() {
   const cierreItems = wholeNumberFromInput(elements.totalBags);
   const cierreWeight = numberFromInput(elements.totalWeight);
   const sillas = getSillas();
-  const wheelchairCount = sillas.length;
-  const wheelchairWeight = sillas.reduce((sum, silla) => sum + silla.weight, 0);
-  const totalBags = Math.max(0, cierreItems - wheelchairCount);
-  const totalWeight = Math.max(0, cierreWeight - wheelchairWeight);
+  const { maxReferenceBags } = getConfig();
+  // Sum in tenths of a kg to preserve the precision of the weight fields.
+  const included = sillas.filter(silla => silla.weight <= includedSillaLimitKg);
+  const sumTenths = list => list.reduce((sum, silla) => sum + Math.round(silla.weight * 10), 0);
+  const includedTenths = sumTenths(included);
+  const cierreTenths = Math.round(cierreWeight * 10);
+  const extraTenths = sumTenths(sillas) - includedTenths;
+  const targetTenths = cierreTenths + extraTenths;
+  const totalBags = Math.max(0, cierreItems - included.length);
+  const totalWeight = Math.max(0, cierreTenths - includedTenths) / 10;
   const informedAverage = numberFromInput(elements.bagAverage);
-  const recalculatedAverage = totalBags > 0 && totalWeight > 0 ? totalWeight / totalBags : 0;
-  const hasWheelchairAdjustment = wheelchairCount > 0 || wheelchairWeight > 0;
-
-  document.body.classList.toggle("has-silla-load", hasWheelchairAdjustment);
-  elements.sillaMetrics.hidden = !hasWheelchairAdjustment;
+  document.body.classList.toggle("has-silla-load", sillas.length > 0);
+  elements.sillaMetrics.hidden = !included.length;
   elements.bagsWithoutWheelchair.textContent = String(totalBags);
-  elements.recalculatedAverage.textContent = recalculatedAverage > 0 ? `${recalculatedAverage.toFixed(2).replace(".", ",")} kg/bag` : "0 kg/bag";
 
   if (totalBags > 75 && !elements.splitMode.checked) {
     elements.splitMode.checked = true;
@@ -331,33 +222,55 @@ function calculate() {
       hold,
       bags,
       sillas: holdSillas.length,
-      sillaWeight: Math.round(holdSillas.reduce((sum, silla) => sum + silla.weight, 0)),
-      weight: Math.round(bags * informedAverage),
+      sillaWeight: sumTenths(holdSillas) / 10,
       overReference: bags > maxReferenceBags,
     };
   });
 
   const distributedBags = distribution.reduce((sum, item) => sum + item.bags, 0);
   const isDividingBags = distribution.filter((item) => item.bags > 0).length > 1;
-  const averageWeight = hasWheelchairAdjustment && isDividingBags ? recalculatedAverage : informedAverage;
+  const recalculate = included.length > 0 && isDividingBags && totalBags > 0;
+  const referenceAverage = totalBags ? Math.round((cierreTenths - includedTenths) * 10 / totalBags) / 100 : 0;
+  const averageWeight = recalculate ? referenceAverage : informedAverage;
+  elements.recalculatedAverage.parentElement.hidden = !recalculate;
+  elements.recalculatedAverage.textContent = recalculate ? `${averageWeight.toFixed(2).replace(".", ",")} kg/maleta` : "";
 
-  distribution.forEach((item) => { item.weight = Math.round(item.bags * averageWeight); });
-  const estimatedTotalWeight = Math.round(distributedBags * averageWeight);
-  const balanceHold = totalWeight > 0 && distributedBags === totalBags ? getBalanceHold(distribution) : null;
-  if (balanceHold) {
-    const other = distribution.reduce((sum, item) => item.hold === balanceHold.hold ? sum : sum + item.weight, 0);
-    balanceHold.weight = Math.max(0, Math.round(totalWeight) - other);
+  const complete = distributedBags === totalBags && totalWeight > 0;
+  const singleHold = !isDividingBags && complete;
+  distribution.forEach((item) => {
+    item.weight = singleHold && item.bags ? totalWeight : roundedBagWeight(item.bags, averageWeight);
+  });
+  const estimatedTotalWeight = roundedBagWeight(distributedBags, averageWeight);
+  // Only reconcile rounding, never missing bags or an inconsistent partial.
+  const inconsistentAverage = isDividingBags && Math.abs(estimatedTotalWeight - totalWeight) > 1;
+  if (complete && isDividingBags && averageWeight && !inconsistentAverage) {
+    let remaining = cierreTenths - includedTenths - distribution.reduce((sum, item) => sum + item.weight * 10, 0);
+    const direction = Math.sign(remaining);
+    const priority = item => direction * Math.round((item.bags * averageWeight - item.weight) * 1e6);
+    const candidates = distribution.filter(item => item.bags && (direction > 0 || item.weight > 0))
+      .sort((a, b) => priority(b) - priority(a) || a.bags - b.bags);
+    for (const item of candidates) {
+      if (!remaining) break;
+      const tenths = direction * Math.min(10, Math.abs(remaining));
+      item.weight += tenths / 10;
+      remaining -= tenths;
+    }
   }
 
   const calculatedWeight = distribution.reduce((sum, item) => sum + item.weight, 0);
   const distributedSillas = distribution.reduce((sum, item) => sum + item.sillas, 0);
   const calculatedSillaWeight = distribution.reduce((sum, item) => sum + item.sillaWeight, 0);
-  const calculatedCierreWeight = calculatedWeight + calculatedSillaWeight;
+  const calculatedTenths = Math.round((calculatedWeight + calculatedSillaWeight) * 10);
+  const calculatedCierreWeight = calculatedTenths / 10;
   elements.calculatedWeight.textContent = formatKg(calculatedWeight);
   elements.calculatedCierreWeight.textContent = formatKg(calculatedCierreWeight);
 
-  const cierreDiff = cierreWeight > 0 ? calculatedCierreWeight - Math.round(cierreWeight) : 0;
-  elements.generalTotalDiff.textContent = !cierreWeight ? t("closeMissing") : cierreDiff === 0 ? t("closed") : `${cierreDiff < 0 ? t("missing") : t("extra")} ${formatKg(Math.abs(cierreDiff))}`;
+  const cierreDiff = (calculatedTenths - targetTenths) / 10;
+  elements.totalBreakdown.hidden = !extraTenths || !cierreTenths;
+  const extraLabel = sillas.length - included.length > 1 ? "sillas" : "silla";
+  elements.totalBreakdown.textContent = elements.totalBreakdown.hidden ? "" :
+    `Previsto: ${formatKg(cierreTenths / 10)} + ${formatKg(extraTenths / 10)} (${extraLabel}) = ${formatKg(targetTenths / 10)}`;
+  elements.generalTotalDiff.textContent = !cierreWeight ? "Sin cierre" : cierreDiff === 0 ? "Cerrado" : `${cierreDiff < 0 ? "Faltan" : "Sobran"} ${formatKg(Math.abs(cierreDiff))}`;
 
   distribution.forEach((item) => {
     const sillaOutput = getAutoSillaOutput(item.hold);
@@ -370,7 +283,7 @@ function calculate() {
       getWeightOutput(item.hold).innerHTML = `<span>${formatKg(item.sillaWeight)}</span><small>${item.sillas > 1 ? "sillas" : "silla"}</small>`;
     } else if (item.sillas > 0) {
       const total = item.weight + item.sillaWeight;
-      getWeightOutput(item.hold).innerHTML = `<span>${formatKg(total)}</span><small>${formatKg(item.weight)} bags + ${formatKg(item.sillaWeight)} ${item.sillas > 1 ? "sillas" : "silla"}</small>`;
+      getWeightOutput(item.hold).innerHTML = `<span>${formatKg(total)}</span><small>${formatKg(item.weight)} de maletas + ${formatKg(item.sillaWeight)} ${item.sillas > 1 ? "sillas" : "silla"}</small>`;
     } else {
       getWeightOutput(item.hold).innerHTML = `<span>${formatKg(item.weight)}</span>`;
     }
@@ -379,24 +292,30 @@ function calculate() {
   const summaryLines = [
     currentAircraft,
     ...distribution.filter((item) => item.bags > 0 || item.sillas > 0).map((item) => {
-      const bagText = item.bags > 0 ? `${item.bags} bags / ${item.weight} kg` : "";
-      const sillaText = item.sillas > 0 ? `${item.sillas} ${item.sillas > 1 ? "sillas" : "silla"} / ${item.sillaWeight} kg` : "";
+      const bagText = item.bags > 0 ? `${item.bags} ${item.bags === 1 ? "maleta" : "maletas"} / ${formatKg(item.weight)}` : "";
+      const sillaText = item.sillas > 0 ? `${item.sillas} ${item.sillas > 1 ? "sillas" : "silla"} / ${formatKg(item.sillaWeight)}` : "";
       return `${item.hold}: ${[bagText, sillaText].filter(Boolean).join(" + ")}`;
     }),
   ];
   elements.summary.textContent = summaryLines.length > 1 ? summaryLines.join("\n") : currentAircraft;
 
-  if (wheelchairCount > cierreItems) setNotice(t("sillaCountError"), "danger");
-  else if (wheelchairWeight > cierreWeight) setNotice(t("sillaWeightError"), "danger");
-  else if (sillas.some((silla) => !silla.hold)) setNotice(t("sillaHoldError"), "danger");
-  else if (distributedSillas !== wheelchairCount) setNotice("A distribuição de sillas não bate com o cierre.", "danger");
-  else if (!totalBags) setNotice(t("fillClose"));
-  else if (!averageWeight && isDividingBags) setNotice(t("fillAverage"), "warn");
-  else if (distributedBags !== totalBags) setNotice(`A distribuição está com ${Math.abs(distributedBags - totalBags)} mala(s) ${distributedBags > totalBags ? t("more") : t("less")}.`, "danger");
-  else if (cierreWeight > 0 && cierreDiff !== 0) setNotice(`O total geral está ${Math.abs(cierreDiff)} kg ${cierreDiff > 0 ? t("above") : t("below")} do cierre.`, "danger");
-  else if (isDividingBags && totalWeight > 0 && Math.abs(estimatedTotalWeight - totalWeight) > 1) setNotice("Confira o parcial.", "warn");
-  else if (distribution.some((item) => item.overReference)) setNotice(t("overReference"), "warn");
-  else setNotice(t("approved"), "ok");
+  if (included.length > cierreItems) setNotice("La cantidad de sillas es mayor que el total del cierre.", "danger");
+  else if (includedTenths > cierreTenths) setNotice("El peso de las sillas es mayor que el peso total del cierre.", "danger");
+  else if (distributedSillas !== sillas.length) setNotice("Indica la bodega de cada silla.", "danger");
+  else if (!totalBags || !totalWeight) setNotice("Introduce la cantidad y el peso del cierre.");
+  else if (!averageWeight && isDividingBags) setNotice("Introduce el parcial o los datos de silla para calcular la división.", "warn");
+  else if (distributedBags !== totalBags) {
+    const difference = Math.abs(distributedBags - totalBags);
+    setNotice(`Hay ${difference} ${difference === 1 ? "maleta" : "maletas"} ${distributedBags > totalBags ? "de más" : "de menos"}.`, "danger");
+  }
+  else if (inconsistentAverage) {
+    const reference = `${formatKg(totalWeight)} ÷ ${totalBags} ≈ ${formatKg(referenceAverage, 2)}`;
+    const expected = formatKg(targetTenths / 10);
+    setNotice(`Revisa el parcial. ${reference} por maleta. Total previsto: ${expected}.`, "danger");
+  }
+  else if (cierreDiff !== 0) setNotice(elements.generalTotalDiff.textContent, "danger");
+  else if (distribution.some((item) => item.overReference)) setNotice("Una bodega supera la referencia de {limit} maletas.".replace("{limit}", maxReferenceBags), "warn");
+  else setNotice("Las cantidades y los pesos coinciden con el total previsto.", "ok");
 
   saveState();
   calculateLmc();
@@ -444,7 +363,6 @@ function saveState() {
   const old = JSON.parse(localStorage.getItem(storageKey) || "{}");
   localStorage.setItem(storageKey, JSON.stringify({
     aircraft: currentAircraft,
-    lang: currentLang,
     totalBags: elements.totalBags.value,
     totalWeight: elements.totalWeight.value,
     bagAverage: elements.bagAverage.value,
@@ -458,20 +376,9 @@ function saveState() {
 
 function renderAircraft(savedBags = {}) {
   elements.aircraftEyebrow.textContent = `Airbus ${currentAircraft}`;
-  elements.distributionHint.textContent = t("distributionHint");
   elements.variantTabs.forEach((button) => button.classList.toggle("selected", button.dataset.aircraft === currentAircraft));
   renderHolds(savedBags);
   renderLmcRows(getLmcRows());
-}
-
-function applyLanguage() {
-  document.documentElement.lang = currentLang === "es" ? "es" : "pt-BR";
-  document.querySelectorAll("[data-i18n]").forEach((node) => { node.textContent = t(node.dataset.i18n); });
-  elements.languageTabs.forEach((button) => button.classList.toggle("selected", button.dataset.lang === currentLang));
-  renderAircraft(getCurrentBagsState());
-  renderSillas(getSillaFormState());
-  renderLmcRows(getLmcRows());
-  calculate();
 }
 
 function updateMode() {
@@ -486,7 +393,6 @@ function loadState() {
   try {
     const state = JSON.parse(raw);
     currentAircraft = aircraftConfigs[state.aircraft] ? state.aircraft : "A319";
-    currentLang = translations[state.lang] ? state.lang : "pt";
     elements.totalBags.value = state.totalBags || "";
     elements.totalWeight.value = state.totalWeight || "";
     elements.bagAverage.value = state.bagAverage || "";
@@ -503,17 +409,15 @@ function loadState() {
 async function copySummary() {
   try {
     await navigator.clipboard.writeText(elements.summary.textContent);
-    elements.copyButton.textContent = t("copied");
-    setTimeout(() => { elements.copyButton.textContent = t("copySummaryButton"); }, 1300);
+    elements.copyButton.textContent = "Copiado";
+    setTimeout(() => { elements.copyButton.textContent = "Copiar resumen"; }, 1300);
   } catch {
-    setNotice(t("copyError"), "warn");
+    setNotice("No fue posible copiar automáticamente. Selecciona el resumen y cópialo manualmente.", "warn");
   }
 }
 
 function clearAll() {
   localStorage.removeItem(storageKey);
-  currentAircraft = "A319";
-  currentLang = "pt";
   elements.totalBags.value = "";
   elements.totalWeight.value = "";
   elements.bagAverage.value = "";
@@ -522,7 +426,7 @@ function clearAll() {
   renderAircraft();
   renderSillas();
   renderLmcRows();
-  applyLanguage();
+  updateMode();
 }
 
 ["input", "change"].forEach((eventName) => {
@@ -537,17 +441,8 @@ elements.wheelchairMode.addEventListener("change", updateMode);
 elements.variantTabs.forEach((button) => button.addEventListener("click", () => {
   if (button.dataset.aircraft === currentAircraft) return;
   currentAircraft = button.dataset.aircraft;
-  elements.totalBags.value = "";
-  elements.totalWeight.value = "";
-  elements.bagAverage.value = "";
-  elements.wheelchairMode.checked = false;
-  elements.splitMode.checked = false;
-  renderAircraft();
-  renderSillas();
-  renderLmcRows();
-  updateMode();
+  clearAll();
 }));
-elements.languageTabs.forEach((button) => button.addEventListener("click", () => { currentLang = button.dataset.lang; applyLanguage(); }));
 elements.wheelchairFields.addEventListener("click", (event) => {
   const button = event.target.closest("[data-hold-option]");
   if (!button) return;
@@ -567,7 +462,6 @@ renderAircraft();
 renderSillas();
 renderLmcRows();
 loadState();
-applyLanguage();
 updateMode();
 
 if ("serviceWorker" in navigator) {

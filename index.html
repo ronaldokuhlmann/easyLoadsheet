@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="es-ES">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#ff5e00">
     <title>easyLoadsheet</title>
     <link rel="manifest" href="manifest.webmanifest">
-    <link rel="stylesheet" href="styles.css?v=20260607-1">
+    <link rel="stylesheet" href="styles.css?v=20261217-7">
   </head>
   <body>
     <main class="app-shell">
@@ -15,13 +15,9 @@
           <p class="eyebrow" id="aircraftEyebrow">Airbus A319</p>
           <h1>easyLoadsheet</h1>
         </div>
-        <div class="language-tabs" aria-label="Idioma">
-          <button type="button" class="selected" data-lang="pt">PT</button>
-          <button type="button" data-lang="es">ES</button>
-        </div>
       </header>
 
-      <nav class="variant-tabs" aria-label="Selecionar aeronave">
+      <nav class="variant-tabs" aria-label="Seleccionar aeronave">
         <button type="button" class="selected" data-aircraft="A319">A319</button>
         <button type="button" data-aircraft="A320">A320</button>
         <button type="button" data-aircraft="A321">A321</button>
@@ -29,48 +25,48 @@
 
       <section class="panel">
         <div class="section-title">
-          <h2 data-i18n="bagsDataTitle">Dados das malas</h2>
-          <p data-i18n="bagsDataHelp">Informe o total, o peso recebido e o parcial em kg por mala.</p>
+          <h2>Datos de las maletas</h2>
+          <p>Introduce el total, el peso recibido y el parcial en kg por maleta.</p>
         </div>
         <div class="field-grid">
           <label class="field">
-            <span data-i18n="totalClose">Total no cierre</span>
-            <input id="totalBags" type="number" inputmode="numeric" min="0" step="1" placeholder="Ex: 98">
+            <span>Total del cierre</span>
+            <input id="totalBags" type="number" inputmode="numeric" min="0" step="1" placeholder="Ej.: 98">
           </label>
           <label class="field">
-            <span data-i18n="closeWeight">Peso total do cierre (kg)</span>
-            <input id="totalWeight" type="number" inputmode="decimal" min="0" step="0.1" placeholder="Ex: 1385">
+            <span>Peso total del cierre (kg)</span>
+            <input id="totalWeight" type="number" inputmode="decimal" min="0" step="0.1" placeholder="Ej.: 1385">
           </label>
           <label class="field">
-            <span data-i18n="bagAverage">Parcial (kg por mala)</span>
-            <input id="bagAverage" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Ex: 15,39">
+            <span>Parcial (kg por maleta)</span>
+            <input id="bagAverage" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Ej.: 15,39">
           </label>
         </div>
       </section>
 
       <section class="panel">
         <div class="section-title split-title compact-title">
-          <h2 data-i18n="wheelchairsTitle">Sillas elétricas</h2>
+          <h2>Sillas eléctricas</h2>
           <label class="switch">
             <input id="wheelchairMode" type="checkbox">
             <span class="switch-track" aria-hidden="true"></span>
-            <span data-i18n="wheelchairSwitch">Silla</span>
+            <span>Silla</span>
           </label>
         </div>
         <div class="wheelchair-area dropdown-panel" id="wheelchairFields" hidden>
           <div class="silla-list" id="sillaList"></div>
           <div class="silla-actions">
-            <button id="addSillaButton" type="button" class="mini-button" data-i18n="addWheelchair">Adicionar silla</button>
-            <button id="removeSillaButton" type="button" class="mini-button secondary" hidden data-i18n="removeLast">Remover última</button>
+            <button id="addSillaButton" type="button" class="mini-button">Añadir silla</button>
+            <button id="removeSillaButton" type="button" class="mini-button secondary" hidden>Eliminar última</button>
           </div>
           <div class="metric-strip silla-metrics" id="sillaMetrics">
             <div>
-              <span data-i18n="bagsWithoutWheelchair">Malas sem silla</span>
+              <span>Maletas sin silla</span>
               <strong id="bagsWithoutWheelchair">0</strong>
             </div>
             <div>
-              <span data-i18n="newAverage">Novo parcial</span>
-              <strong id="recalculatedAverage">0 kg/bag</strong>
+              <span>Nuevo parcial</span>
+              <strong id="recalculatedAverage">0 kg/maleta</strong>
             </div>
           </div>
         </div>
@@ -79,50 +75,51 @@
       <section class="panel">
         <div class="section-title split-title">
           <div>
-            <h2 data-i18n="distributionTitle">Distribuição</h2>
-            <p id="distributionHint">Use as bodegas conforme a operação.</p>
+            <h2>Distribución</h2>
+            <p id="distributionHint">Usa las bodegas según la operación.</p>
           </div>
           <label class="switch">
             <input id="splitMode" type="checkbox">
             <span class="switch-track" aria-hidden="true"></span>
-            <span data-i18n="split">Dividir</span>
+            <span>Dividir</span>
           </label>
         </div>
         <div class="hold-grid" id="holdGrid" aria-live="polite"></div>
         <div class="metric-strip result-strip">
           <div>
-            <span data-i18n="bagsWeight">Peso malas</span>
+            <span>Peso de las maletas</span>
             <strong id="calculatedWeight">0 kg</strong>
           </div>
           <div class="general-total-card">
-            <span data-i18n="generalTotal">Total geral</span>
-            <small id="generalTotalDiff">Falta 0 kg</small>
+            <span>Total general</span>
+            <small id="generalTotalDiff">Sin cierre</small>
             <strong id="calculatedCierreWeight">0 kg</strong>
+            <span id="totalBreakdown" hidden></span>
           </div>
         </div>
-        <div class="notice" id="notice">Preencha os dados para calcular.</div>
-        <div class="approval-box" id="approvalBox" hidden>Loadsheet Approved</div>
+        <div class="notice" id="notice">Introduce la cantidad y el peso del cierre.</div>
+        <div class="approval-box" id="approvalBox" hidden>Cantidades y pesos verificados</div>
       </section>
 
       <section class="panel">
         <div class="section-title">
-          <h2 data-i18n="lmcTitle">Last Minute Changes</h2>
-          <p data-i18n="lmcHelp">LR soma 11 kg. Mala retirada do cierre subtrai 13 kg.</p>
+          <h2>Cambios de última hora (LMC)</h2>
+          <p>Cada LR suma 11 kg. Cada maleta retirada del cierre resta 13 kg.</p>
         </div>
         <div class="lmc-area">
           <div class="lmc-list" id="lmcList"></div>
           <div class="silla-actions">
-            <button id="addLmcButton" type="button" class="mini-button" data-i18n="addLmc">Adicionar LMC</button>
-            <button id="removeLmcButton" type="button" class="mini-button secondary" hidden data-i18n="removeLast">Remover última</button>
+            <button id="addLmcButton" type="button" class="mini-button">Añadir LMC</button>
+            <button id="removeLmcButton" type="button" class="mini-button secondary" hidden>Eliminar última</button>
           </div>
         </div>
         <div class="metric-strip lmc-result">
           <div>
-            <span data-i18n="bagVariation">Variação bags</span>
+            <span>Variación de maletas</span>
             <strong id="lmcBagResult">0</strong>
           </div>
           <div>
-            <span data-i18n="weightVariation">Variação peso</span>
+            <span>Variación de peso</span>
             <strong id="lmcWeightResult">0 kg</strong>
           </div>
         </div>
@@ -131,16 +128,16 @@
 
       <section class="panel result-panel">
         <div class="section-title">
-          <h2 data-i18n="copySummaryTitle">Resumo para copiar</h2>
-          <p data-i18n="copySummaryHelp">Somente modelo e porões carregados.</p>
+          <h2>Resumen para copiar</h2>
+          <p>Solo modelo y bodegas cargadas.</p>
         </div>
         <pre id="summary">A319</pre>
         <div class="actions">
-          <button id="copyButton" type="button" data-i18n="copySummaryButton">Copiar resumo</button>
-          <button id="clearButton" type="button" class="secondary" data-i18n="clear">Limpar</button>
+          <button id="copyButton" type="button">Copiar resumen</button>
+          <button id="clearButton" type="button" class="secondary">Limpiar</button>
         </div>
       </section>
     </main>
-    <script src="app.js?v=20260607-1"></script>
+    <script src="app.js?v=20261217-7"></script>
   </body>
 </html>

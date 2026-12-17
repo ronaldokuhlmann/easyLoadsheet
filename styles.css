@@ -54,33 +54,15 @@ button, input, select { font: inherit; }
   overflow-wrap: anywhere;
 }
 
-.language-tabs, .variant-tabs {
+.variant-tabs {
   display: grid;
   gap: 8px;
-}
-.language-tabs {
-  grid-template-columns: 1fr 1fr;
-  flex: 0 0 auto;
-  border: 1px solid rgba(255, 94, 0, 0.28);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.72);
-  padding: 4px;
-}
-.language-tabs button {
-  min-height: 32px;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--accent-strong);
-  padding: 6px 9px;
-  font-size: 0.78rem;
-  font-weight: 900;
 }
 .variant-tabs {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   margin-bottom: 14px;
 }
-.variant-tabs button, .language-tabs button.selected {
+.variant-tabs button {
   border: 1px solid rgba(255, 94, 0, 0.32);
 }
 .variant-tabs button {
@@ -91,7 +73,7 @@ button, input, select { font: inherit; }
   padding: 9px;
   font-weight: 900;
 }
-.variant-tabs button.selected, .language-tabs button.selected {
+.variant-tabs button.selected {
   background: var(--accent);
   color: #fff;
 }
@@ -293,6 +275,15 @@ input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px r
   text-align: right;
 }
 .general-total-card strong { color: var(--danger); }
+#totalBreakdown {
+  margin-top: 6px;
+  color: var(--ink);
+  font-size: 0.81rem;
+  font-weight: 600;
+  text-transform: none;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
 .loadsheet-approved .general-total-card {
   border-color: var(--efb-green) !important;
   background: rgba(22, 163, 74, 0.10) !important;
@@ -368,9 +359,6 @@ button:disabled { opacity: 0.5; }
     display: grid;
     grid-template-columns: 1fr;
     gap: 10px;
-  }
-  .language-tabs {
-    justify-self: start;
   }
   .silla-row {
     grid-template-columns: 1fr;
