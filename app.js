@@ -4,7 +4,7 @@ const aircraftConfigs = {
   A321: { holds: ["H1", "H2", "H3", "H4", "H5"], mainHold: "H3", maxReferenceBags: 100 },
 };
 
-const includedSillaLimitKg = 23;
+const includedSillaLimitKg = 32;
 const storageKey = "easy-loadsheet-state-v7";
 const maxSillas = 6;
 let currentAircraft = "A319";
@@ -106,7 +106,7 @@ function renderSillas(sillas = [{ weight: "", hold: "" }]) {
     item.innerHTML = `
       <div class="silla-card-title"><strong>Silla ${index + 1}</strong></div>
       <div class="silla-row">
-        <label class="field"><span>Peso (kg)</span><input data-silla-weight="${index + 1}" type="number" inputmode="decimal" min="0" step="0.1" placeholder="Ej.: ${index === 0 ? "23" : "15"}"></label>
+        <label class="field"><span>Peso (kg)</span><input data-silla-weight="${index + 1}" type="number" inputmode="decimal" min="0" step="0.1" placeholder="Ej.: ${index === 0 ? includedSillaLimitKg : "15"}"></label>
         <div class="field">
           <span>Bodega</span>
           <div class="hold-picker" data-silla-picker="${index + 1}">
